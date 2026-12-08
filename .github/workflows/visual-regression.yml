@@ -6,8 +6,8 @@ jobs:
     env:
       NEXT_PUBLIC_APP_URL: https://lokasponsor.example.test
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci-placeholder
-      SUPABASE_SECRET_KEY: sb_secret_ci-placeholder
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+      SUPABASE_SECRET_KEY: sb_secret_ci
       CRON_SECRET: ci-cron-secret-with-more-than-thirty-two-characters
       OUTGOING_WEBHOOK_SIGNING_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       BACKUP_ENCRYPTION_KEY: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
