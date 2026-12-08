@@ -4,7 +4,7 @@
 - Node.js 22.
 - Next.js App Router on Vercel (Node runtime for PDF, cron, webhook and service-role routes).
 - Supabase Postgres/Auth/Storage/Realtime.
-- `vercel.json` schedules `/api/cron/worker` every minute. Vercel sends `Authorization: Bearer <CRON_SECRET>`.
+- `vercel.json` schedules `/api/cron/worker` daily at 17:00 UTC (around midnight WIB). Vercel Hobby cron timing can vary by up to 59 minutes. Vercel sends `Authorization: Bearer <CRON_SECRET>`. Because this worker also processes queued jobs and webhook retries, Hobby's daily schedule can delay them by nearly a day; use a plan supporting per-minute cron for timely processing.
 
 ## Setup
 1. Create/select the Supabase project. In **Project Settings → API Keys**, copy the Project URL, publishable key, and server-only secret key.
@@ -36,7 +36,7 @@
 3. Set `NEXT_PUBLIC_APP_URL` to the project's HTTPS `*.vercel.app` domain (or your verified custom domain). Use the same origin for Supabase Auth **Site URL**, and add `https://<domain>/auth/callback` to the allowed redirect URLs.
 4. Do not configure Scalev or Resend for the initial deployment. Leave their optional credentials unset; the production check warns that these integrations must remain disabled.
 5. Keep Preview deployments disabled until a separate non-production Supabase project and its Preview-only environment variables are configured. Never expose production database credentials to untrusted preview branches. Do not put `SUPABASE_DB_URL` in Vercel; it is for the separate backup/migration workflow when explicitly needed.
-6. After saving variables, deploy and confirm the build succeeds, the login/register pages load, and the scheduled `/api/cron/worker` invocation is authorized. Changes to environment variables require a new deployment.
+6. After saving variables, deploy and confirm the build succeeds, the login/register pages load, and the scheduled `/api/cron/worker` invocation is authorized. On Hobby, verify the daily cron schedule and expect queued work/retries to wait until its next run. Changes to environment variables require a new deployment.
 
 Supabase Auth has provider-side signup, email-send, and token-verification rate limits; review **Authentication → Rate Limits** and configure them for your expected traffic. Auth CAPTCHA is not wired into the current forms, so do not enable mandatory CAPTCHA until a compatible challenge token is integrated. Rate limiting for Auth is currently delegated to Supabase, not an application IP limiter. Project Dashboard URL, email, password, SMTP, and rate-limit settings are not changed by running the SQL migrations.
 
