@@ -26,7 +26,7 @@ jobs:
           tar -czf backup/database.tar.gz -C backup schema.sql data.sql
           openssl enc -aes-256-cbc -pbkdf2 -salt -in backup/database.tar.gz -out backup/database.tar.gz.enc -pass env:BACKUP_ENCRYPTION_KEY
           rm backup/schema.sql backup/data.sql backup/database.tar.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lokasponsor-encrypted-db-backup-${{ github.run_id }}
           path: backup/database.tar.gz.enc
