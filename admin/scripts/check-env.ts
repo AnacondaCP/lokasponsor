@@ -1,0 +1,15 @@
+import {z} from 'zod';
+const schema=z.object({
+ NEXT_PUBLIC_APP_URL:z.string().url().optional(),NEXT_PUBLIC_SUPABASE_URL:z.string().url().optional(),NEXT_PUBLIC_SUPABASE_ANON_KEY:z.string().min(1).optional(),SUPABASE_SERVICE_ROLE_KEY:z.string().min(1).optional(),SUPABASE_DB_URL:z.string().optional(),
+ SCALEV_WEBHOOK_SECRET:z.string().optional(),SCALEV_SIGNATURE_HEADER:z.string().optional(),SCALEV_API_KEY:z.string().optional(),SCALEV_CHECKOUT_URL_PRO:z.string().url().optional(),SCALEV_CHECKOUT_URL_BUSINESS:z.string().url().optional(),
+ UPSTASH_REDIS_REST_URL:z.string().url().optional(),UPSTASH_REDIS_REST_TOKEN:z.string().optional(),RESEND_API_KEY:z.string().optional(),EMAIL_FROM:z.string().optional(),
+ CRON_SECRET:z.string().min(32).optional(),TRACKING_SIGNING_SECRET:z.string().optional(),OUTGOING_WEBHOOK_SIGNING_SECRET:z.string().optional(),IP_HASH_SALT:z.string().optional(),BACKUP_ENCRYPTION_KEY:z.string().optional(),INITIAL_ADMIN_EMAIL:z.string().email().optional(),
+ SENTRY_DSN:z.string().url().optional(),NEXT_PUBLIC_ANALYTICS_ID:z.string().optional(),TAX_RATE_PPN:z.coerce.number().min(0).max(1).default(0.11),REFERRAL_REWARD_DAYS:z.coerce.number().int().positive().default(30),GRACE_DAYS:z.coerce.number().int().nonnegative().default(3),TRASH_RETENTION_DAYS:z.coerce.number().int().positive().default(30)
+});
+const parsed=schema.safeParse(process.env);if(!parsed.success){process.stderr.write(`${parsed.error.message}\n`);process.exit(1)}
+const production=process.argv.includes('--production');const env=parsed.data;const errors:string[]=[];const warnings:string[]=[];
+if(Boolean(env.NEXT_PUBLIC_SUPABASE_URL)!==Boolean(env.NEXT_PUBLIC_SUPABASE_ANON_KEY))errors.push('Supabase URL and anon key must be configured together.');
+if(production){if(env.NEXT_PUBLIC_APP_URL&&!env.NEXT_PUBLIC_APP_URL.startsWith('https://'))errors.push('NEXT_PUBLIC_APP_URL must use HTTPS in production.');for(const key of ['NEXT_PUBLIC_APP_URL','NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_ANON_KEY','SUPABASE_SERVICE_ROLE_KEY','CRON_SECRET','OUTGOING_WEBHOOK_SIGNING_SECRET','BACKUP_ENCRYPTION_KEY','IP_HASH_SALT'] as const){if(!env[key])errors.push(`${key} is required for production.`)}for(const key of ['OUTGOING_WEBHOOK_SIGNING_SECRET','BACKUP_ENCRYPTION_KEY'] as const){if(env[key]&&!/^[a-fA-F0-9]{64}$/.test(env[key]!))errors.push(`${key} must be exactly 32 bytes encoded as 64 hexadecimal characters.`)}if(!env.SCALEV_WEBHOOK_SECRET||!env.SCALEV_API_KEY)warnings.push('Scalev credentials missing: checkout and payment processing must remain disabled.');if(!env.RESEND_API_KEY)warnings.push('Resend credentials missing: transactional email must remain disabled.');if(!env.EMAIL_FROM)warnings.push('EMAIL_FROM missing: configure a verified sender before enabling email.');}
+if(errors.length){process.stderr.write(`Environment validation failed:\n- ${errors.join('\n- ')}\n`);process.exit(1)}
+for(const warning of warnings)process.stderr.write(`WARNING: ${warning}\n`);
+process.stdout.write(`Environment shape valid. Mode: ${production?'production':'development'}. Supabase: ${env.NEXT_PUBLIC_SUPABASE_URL?'configured':'not configured'}.\n`);

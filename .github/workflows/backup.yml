@@ -1,0 +1,33 @@
+name: Encrypted database backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 19 * * *'
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: {version: latest}
+      - name: Export schema and data
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$SUPABASE_DB_URL"
+          mkdir -p backup
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only -f backup/data.sql
+      - name: Encrypt backup
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          test -n "$BACKUP_ENCRYPTION_KEY"
+          tar -czf backup/database.tar.gz -C backup schema.sql data.sql
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in backup/database.tar.gz -out backup/database.tar.gz.enc -pass env:BACKUP_ENCRYPTION_KEY
+          rm backup/schema.sql backup/data.sql backup/database.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lokasponsor-encrypted-db-backup-${{ github.run_id }}
+          path: backup/database.tar.gz.enc
+          retention-days: 30

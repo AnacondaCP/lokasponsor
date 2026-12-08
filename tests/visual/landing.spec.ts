@@ -1,0 +1,2 @@
+import {test,expect} from '@playwright/test';
+test('landing page screenshot can be captured at desktop and mobile viewports',async({page})=>{await page.setViewportSize({width:1440,height:1000});await page.goto('/');const desktop=await page.screenshot({fullPage:true});expect(desktop.byteLength).toBeGreaterThan(10000);await page.setViewportSize({width:390,height:844});await page.reload();const mobile=await page.screenshot({fullPage:true});expect(mobile.byteLength).toBeGreaterThan(5000)})

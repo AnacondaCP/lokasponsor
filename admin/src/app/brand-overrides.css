@@ -1,0 +1,11 @@
+main > nav .brand {
+  width: 180px;
+  height: 28px;
+  overflow: hidden;
+  background: url('/brand/logo-utama-horizontal.png') left center / contain no-repeat;
+  font-size: 0;
+}
+
+main > nav .brand .brandmark {
+  display: none;
+}
